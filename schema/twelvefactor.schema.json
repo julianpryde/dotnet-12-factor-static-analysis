@@ -1,0 +1,237 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/julianpryde/dotnet-12-factor-static-analysis/main/schema/twelvefactor.schema.json",
+  "title": "twelvefactor.json",
+  "description": "Configuration for the TwelveFactor analyzers and CLI: what the solution's projects are for, which backing services it uses, and which findings are accepted for now. Comments (// and /* */) and trailing commas are allowed. Keys starting with // are treated as comments.",
+  "type": "object",
+  "additionalProperties": false,
+  "patternProperties": {
+    "^//": { "description": "A comment; ignored." }
+  },
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The schema this file follows."
+    },
+    "profile": {
+      "description": "How to treat role-dependent rules when a file's role is only a guess. \"pragmatic\" (the default) reports them as Review; \"strict\" reports them at their full level.",
+      "enum": ["pragmatic", "strict"],
+      "default": "pragmatic"
+    },
+    "apps": {
+      "description": "The deployable apps in this repository. One codebase per app (factor I).",
+      "type": "array",
+      "items": { "$ref": "#/definitions/app" }
+    },
+    "roles": {
+      "description": "What each part of the codebase is for, as path globs relative to this file. When a path matches several roles the first of ignore, test, host, admin, adapter, core wins. Files with no role are classified by heuristics, and role-dependent rules then report Review instead of Violation.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^//": { "description": "A comment; ignored." }
+      },
+      "properties": {
+        "core": {
+          "$ref": "#/definitions/globs",
+          "description": "Domain and application code. Must not read the environment, open files, or know which backing service it talks to."
+        },
+        "adapter": {
+          "$ref": "#/definitions/globs",
+          "description": "Infrastructure code that talks to backing services, the network or the file system on behalf of core."
+        },
+        "host": {
+          "$ref": "#/definitions/globs",
+          "description": "Composition roots such as Program.cs: wiring, configuration binding, environment checks."
+        },
+        "admin": {
+          "$ref": "#/definitions/globs",
+          "description": "One-off admin processes such as migrations and scripts (factor XII)."
+        },
+        "test": {
+          "$ref": "#/definitions/globs",
+          "description": "Test code. Most rules are skipped here."
+        },
+        "ignore": {
+          "$ref": "#/definitions/globs",
+          "description": "Generated or vendored code that is never analyzed."
+        }
+      }
+    },
+    "backingServices": {
+      "description": "The backing services the app attaches to (factor IV).",
+      "type": "array",
+      "items": { "$ref": "#/definitions/backingService" }
+    },
+    "environmentChecks": {
+      "description": "Where code may branch on the environment name (IsDevelopment(), IsProduction() and similar).",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^//": { "description": "A comment; ignored." }
+      },
+      "properties": {
+        "allowedIn": {
+          "description": "Roles in which environment-name checks are allowed. Defaults to [\"host\"].",
+          "$ref": "#/definitions/roleNames",
+          "default": ["host"]
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why the checks are needed, for reviewers."
+        }
+      }
+    },
+    "logging": {
+      "description": "Logging expectations (factor XI).",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^//": { "description": "A comment; ignored." }
+      },
+      "properties": {
+        "allowStderr": {
+          "type": "boolean",
+          "description": "Whether writing logs to stderr counts as writing to the event stream.",
+          "default": true
+        },
+        "allowedExporters": {
+          "$ref": "#/definitions/strings",
+          "description": "Telemetry exporters the app may use in addition to stdout, such as \"otlp\"."
+        }
+      }
+    },
+    "ipc": {
+      "description": "Inter-process communication the app is allowed to use.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^//": { "description": "A comment; ignored." }
+      },
+      "properties": {
+        "allowed": {
+          "$ref": "#/definitions/strings",
+          "description": "Allowed IPC mechanisms."
+        }
+      }
+    },
+    "suppressions": {
+      "description": "Findings that are accepted for now. Each needs a reason and an expiry date; after that date the suppression stops applying and TF0002 reports it.",
+      "type": "array",
+      "items": { "$ref": "#/definitions/suppression" }
+    }
+  },
+  "definitions": {
+    "strings": {
+      "description": "A string or an array of strings.",
+      "oneOf": [
+        { "type": "string" },
+        { "type": "array", "items": { "type": "string" } }
+      ]
+    },
+    "globs": {
+      "description": "A path glob or an array of them, relative to twelvefactor.json. Supports *, **, ? and {a,b}; matching ignores case.",
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      ]
+    },
+    "roleName": {
+      "enum": ["core", "adapter", "host", "admin", "test", "ignore"]
+    },
+    "roleNames": {
+      "oneOf": [
+        { "$ref": "#/definitions/roleName" },
+        { "type": "array", "items": { "$ref": "#/definitions/roleName" } }
+      ]
+    },
+    "app": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^//": { "description": "A comment; ignored." }
+      },
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The app's name."
+        },
+        "project": {
+          "type": "string",
+          "description": "The project that builds the app, relative to this file."
+        },
+        "processTypes": {
+          "type": "object",
+          "description": "Process types (factor VIII), such as web or worker, mapped to the project that runs them.",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "backingService": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^//": { "description": "A comment; ignored." }
+      },
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The service's name, such as primary-db."
+        },
+        "kind": {
+          "type": "string",
+          "description": "The kind of service, such as sqlserver, postgres or redis."
+        },
+        "version": {
+          "type": "string",
+          "description": "The version used in production; development should use the same (factor X)."
+        },
+        "configKey": {
+          "type": "string",
+          "description": "The configuration key that holds the service's locator, such as ConnectionStrings:Primary."
+        },
+        "coreMayUse": {
+          "$ref": "#/definitions/strings",
+          "description": "Fully qualified abstractions core code may depend on to reach this service."
+        },
+        "adapters": {
+          "$ref": "#/definitions/globs",
+          "description": "Paths of the adapters that implement access to this service."
+        }
+      }
+    },
+    "suppression": {
+      "type": "object",
+      "required": ["rule", "path", "reason", "expires"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^//": { "description": "A comment; ignored." }
+      },
+      "properties": {
+        "rule": {
+          "type": "string",
+          "description": "The rule ID to suppress, such as TF0304, or * for every rule.",
+          "pattern": "^([Tt][Ff][0-9]{4}|\\*)$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A path glob, relative to this file, of the files the suppression covers."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Why the finding is accepted."
+        },
+        "expires": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "The last day the suppression applies, as yyyy-MM-dd."
+        }
+      }
+    }
+  }
+}

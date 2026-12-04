@@ -14,10 +14,22 @@ public static class ConfigLoader
 
     private static readonly Role[] RolePrecedence = { Role.Ignore, Role.Test, Role.Host, Role.Admin, Role.Adapter, Role.Core };
 
-    private static readonly HashSet<string> TopLevelKeys = new(StringComparer.Ordinal)
+    private static readonly string[] TopLevelKeys =
     {
         "$schema", "profile", "apps", "roles", "backingServices", "environmentChecks", "logging", "ipc", "suppressions",
     };
+
+    private static readonly string[] AppKeys = { "name", "project", "processTypes" };
+
+    private static readonly string[] BackingServiceKeys = { "name", "kind", "version", "configKey", "coreMayUse", "adapters" };
+
+    private static readonly string[] EnvironmentCheckKeys = { "allowedIn", "reason" };
+
+    private static readonly string[] LoggingKeys = { "allowStderr", "allowedExporters" };
+
+    private static readonly string[] IpcKeys = { "allowed" };
+
+    private static readonly string[] SuppressionKeys = { "rule", "path", "reason", "expires" };
 
     public static TwelveFactorConfig Load(string text, string filePath)
     {
@@ -70,9 +82,9 @@ public static class ConfigLoader
                     ReadSuppressions(builder, property.Value);
                     break;
                 default:
-                    if (!property.Name.StartsWith("//", StringComparison.Ordinal) && !TopLevelKeys.Contains(property.Name))
+                    if (!property.Name.StartsWith("//", StringComparison.Ordinal))
                     {
-                        builder.Error($"Unknown property '{property.Name}'", property.NameStart, property.NameEnd - property.NameStart);
+                        builder.UnknownProperty(property, TopLevelKeys, where: null);
                     }
 
                     break;
@@ -117,6 +129,8 @@ public static class ConfigLoader
             {
                 continue;
             }
+
+            b.CheckKeys(app, AppKeys, "an app");
 
             string? name = b.ReadString(app, "name", required: true);
             string? project = b.ReadString(app, "project", required: false);
@@ -199,6 +213,8 @@ public static class ConfigLoader
                 continue;
             }
 
+            b.CheckKeys(service, BackingServiceKeys, "a backing service");
+
             string? name = b.ReadString(service, "name", required: true);
             string? kind = b.ReadString(service, "kind", required: false);
             string? version = b.ReadString(service, "version", required: false);
@@ -218,6 +234,8 @@ public static class ConfigLoader
         {
             return;
         }
+
+        b.CheckKeys(value, EnvironmentCheckKeys, "'environmentChecks'");
 
         var allowed = value.GetProperty("allowedIn")?.Value;
         if (allowed != null)
@@ -248,6 +266,8 @@ public static class ConfigLoader
             return;
         }
 
+        b.CheckKeys(value, LoggingKeys, "'logging'");
+
         var stderr = value.GetProperty("allowStderr")?.Value;
         if (stderr != null)
         {
@@ -268,6 +288,7 @@ public static class ConfigLoader
     {
         if (b.ExpectKind(value, JsonValueKind.Object, "'ipc' must be an object"))
         {
+            b.CheckKeys(value, IpcKeys, "'ipc'");
             b.AllowedIpc.AddRange(b.ReadStrings(value.GetProperty("allowed")?.Value, "'allowed'"));
         }
     }
@@ -285,6 +306,8 @@ public static class ConfigLoader
             {
                 continue;
             }
+
+            b.CheckKeys(item, SuppressionKeys, "a suppression");
 
             string? rule = b.ReadString(item, "rule", required: true);
             string? path = b.ReadString(item, "path", required: true);
@@ -352,6 +375,30 @@ public static class ConfigLoader
         public void Error(string message, int start, int length) => Diagnostics.Add(new ConfigDiagnostic(message, start, Math.Max(1, length)));
 
         public void Error(string message, JsonValue value) => Error(message, value.Start, value.Length);
+
+        /// <summary>Reports properties of <paramref name="obj"/> that are not in <paramref name="allowed"/>; "//" keys are comments.</summary>
+        public void CheckKeys(JsonValue obj, string[] allowed, string where)
+        {
+            foreach (var property in obj.Properties)
+            {
+                if (!property.Name.StartsWith("//", StringComparison.Ordinal) && Array.IndexOf(allowed, property.Name) < 0)
+                {
+                    UnknownProperty(property, allowed, where);
+                }
+            }
+        }
+
+        public void UnknownProperty(JsonProperty property, string[] allowed, string? where)
+        {
+            string message = where == null ? $"Unknown property '{property.Name}'" : $"Unknown property '{property.Name}' in {where}";
+            string? match = allowed.FirstOrDefault(a => string.Equals(a, property.Name, StringComparison.OrdinalIgnoreCase));
+            if (match != null)
+            {
+                message += $"; did you mean '{match}'?";
+            }
+
+            Error(message, property.NameStart, property.NameEnd - property.NameStart);
+        }
 
         public bool ExpectKind(JsonValue value, JsonValueKind kind, string message)
         {

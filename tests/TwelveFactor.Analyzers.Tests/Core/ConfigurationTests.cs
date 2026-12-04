@@ -109,6 +109,31 @@ public class ConfigLoaderTests
     }
 
     [Fact]
+    public void Flags_unknown_nested_properties_with_a_hint_for_case_typos()
+    {
+        var config = ConfigLoader.Load("""
+            {
+              "Profile": "strict",
+              "environmentChecks": { "allowedin": ["core"], "// note": "comments are fine" },
+              "suppressions": [ { "rule": "TF0304", "path": "src/**", "reason": "r", "expires": "2027-01-01", "owner": "me" } ]
+            }
+            """, "/repo/twelvefactor.json");
+
+        Assert.Equal(
+            new[]
+            {
+                "Unknown property 'Profile'; did you mean 'profile'?",
+                "Unknown property 'allowedin' in 'environmentChecks'; did you mean 'allowedIn'?",
+                "Unknown property 'owner' in a suppression",
+            },
+            config.Diagnostics.Select(d => d.Message));
+
+        // The misspelled key is not read, so the default still applies; the valid suppression is kept.
+        Assert.Equal(new[] { Role.Host }, config.EnvironmentChecksAllowedIn);
+        Assert.Single(config.Suppressions);
+    }
+
+    [Fact]
     public void Collects_errors_and_keeps_what_it_can()
     {
         var config = ConfigLoader.Load("""
