@@ -1,0 +1,28 @@
+<Project>
+  <!--
+    Passes the files the analyzers need as AdditionalFiles:
+      - twelvefactor.json, found by walking up from the project directory (or set TwelveFactorConfigFile);
+      - settings and logging config files in the project directory, for TF0302 and TF1101.
+    Set TwelveFactorIncludeSettingsFiles=false to pass only twelvefactor.json.
+  -->
+  <PropertyGroup>
+    <TwelveFactorConfigFile Condition="'$(TwelveFactorConfigFile)' == ''">$([MSBuild]::GetPathOfFileAbove('twelvefactor.json', '$(MSBuildProjectDirectory)'))</TwelveFactorConfigFile>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TwelveFactorConfigFile)' != '' and Exists('$(TwelveFactorConfigFile)')">
+    <AdditionalFiles Include="$(TwelveFactorConfigFile)" Exclude="@(AdditionalFiles)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TwelveFactorIncludeSettingsFiles)' != 'false'">
+    <!-- Wildcards only match files that exist. -->
+    <_TwelveFactorSettingsFile Include="$(MSBuildProjectDirectory)/appsettings*.json" />
+    <_TwelveFactorSettingsFile Include="$(MSBuildProjectDirectory)/Properties/launchSettings*.json" />
+    <_TwelveFactorSettingsFile Include="$(MSBuildProjectDirectory)/local.settings*.json" />
+    <_TwelveFactorSettingsFile Include="$(MSBuildProjectDirectory)/nlog*.config" />
+    <_TwelveFactorSettingsFile Include="$(MSBuildProjectDirectory)/*.nlog" />
+    <_TwelveFactorSettingsFile Include="$(MSBuildProjectDirectory)/log4net*.config" />
+    <_TwelveFactorSettingsFile Include="$(MSBuildProjectDirectory)/web.config" Condition="Exists('$(MSBuildProjectDirectory)/web.config')" />
+    <_TwelveFactorSettingsFile Include="$(MSBuildProjectDirectory)/app.config" Condition="Exists('$(MSBuildProjectDirectory)/app.config')" />
+    <AdditionalFiles Include="@(_TwelveFactorSettingsFile)" Exclude="@(AdditionalFiles)" />
+  </ItemGroup>
+</Project>

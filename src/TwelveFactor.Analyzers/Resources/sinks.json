@@ -1,0 +1,49 @@
+{
+  "//": "Backing-service sinks for TF0401. A sink is a constructor, method or property that receives a resource locator (connection string, host or URL). A literal argument to a listed parameter, or a literal assigned to a listed property, is a hardcoded locator. 'member' is '.ctor' for constructors; a sink with no 'parameters' is a property. Types are matched by metadata name, including types that inherit the member.",
+  "sinks": [
+    { "type": "Microsoft.Data.SqlClient.SqlConnection", "member": ".ctor", "parameters": ["connectionString"], "service": "SQL Server" },
+    { "type": "Microsoft.Data.SqlClient.SqlConnection", "member": "ConnectionString", "service": "SQL Server" },
+    { "type": "System.Data.SqlClient.SqlConnection", "member": ".ctor", "parameters": ["connectionString"], "service": "SQL Server" },
+    { "type": "System.Data.SqlClient.SqlConnection", "member": "ConnectionString", "service": "SQL Server" },
+    { "type": "Npgsql.NpgsqlConnection", "member": ".ctor", "parameters": ["connectionString"], "service": "PostgreSQL" },
+    { "type": "Npgsql.NpgsqlDataSource", "member": "Create", "parameters": ["connectionString"], "service": "PostgreSQL" },
+    { "type": "Npgsql.NpgsqlDataSourceBuilder", "member": ".ctor", "parameters": ["connectionString"], "service": "PostgreSQL" },
+    { "type": "MySqlConnector.MySqlConnection", "member": ".ctor", "parameters": ["connectionString"], "service": "MySQL" },
+    { "type": "MySql.Data.MySqlClient.MySqlConnection", "member": ".ctor", "parameters": ["connectionString"], "service": "MySQL" },
+    { "type": "Microsoft.Data.Sqlite.SqliteConnection", "member": ".ctor", "parameters": ["connectionString"], "service": "SQLite" },
+    { "type": "Oracle.ManagedDataAccess.Client.OracleConnection", "member": ".ctor", "parameters": ["connectionString"], "service": "Oracle" },
+
+    { "type": "Microsoft.EntityFrameworkCore.SqlServerDbContextOptionsExtensions", "member": "UseSqlServer", "parameters": ["connectionString"], "service": "SQL Server" },
+    { "type": "Microsoft.EntityFrameworkCore.AzureSqlDbContextOptionsExtensions", "member": "UseAzureSql", "parameters": ["connectionString"], "service": "Azure SQL" },
+    { "type": "Microsoft.EntityFrameworkCore.NpgsqlDbContextOptionsBuilderExtensions", "member": "UseNpgsql", "parameters": ["connectionString"], "service": "PostgreSQL" },
+    { "type": "Microsoft.EntityFrameworkCore.MySqlDbContextOptionsBuilderExtensions", "member": "UseMySql", "parameters": ["connectionString"], "service": "MySQL" },
+    { "type": "Microsoft.EntityFrameworkCore.SqliteDbContextOptionsBuilderExtensions", "member": "UseSqlite", "parameters": ["connectionString"], "service": "SQLite" },
+    { "type": "Microsoft.EntityFrameworkCore.OracleDbContextOptionsExtensions", "member": "UseOracle", "parameters": ["connectionString"], "service": "Oracle" },
+    { "type": "Microsoft.EntityFrameworkCore.CosmosDbContextOptionsExtensions", "member": "UseCosmos", "parameters": ["connectionString", "accountEndpoint"], "service": "Cosmos DB" },
+
+    { "type": "StackExchange.Redis.ConnectionMultiplexer", "member": "Connect", "parameters": ["configuration"], "service": "Redis" },
+    { "type": "StackExchange.Redis.ConnectionMultiplexer", "member": "ConnectAsync", "parameters": ["configuration"], "service": "Redis" },
+    { "type": "Microsoft.Extensions.Caching.StackExchangeRedis.RedisCacheOptions", "member": "Configuration", "service": "Redis" },
+
+    { "type": "MongoDB.Driver.MongoClient", "member": ".ctor", "parameters": ["connectionString"], "service": "MongoDB" },
+    { "type": "MongoDB.Driver.MongoUrl", "member": ".ctor", "parameters": ["url"], "service": "MongoDB" },
+
+    { "type": "RabbitMQ.Client.ConnectionFactory", "member": "HostName", "service": "RabbitMQ" },
+    { "type": "RabbitMQ.Client.ConnectionFactory", "member": "Uri", "service": "RabbitMQ" },
+    { "type": "Confluent.Kafka.ClientConfig", "member": "BootstrapServers", "service": "Kafka" },
+    { "type": "Azure.Messaging.ServiceBus.ServiceBusClient", "member": ".ctor", "parameters": ["connectionString", "fullyQualifiedNamespace"], "service": "Azure Service Bus" },
+
+    { "type": "Azure.Storage.Blobs.BlobServiceClient", "member": ".ctor", "parameters": ["connectionString", "serviceUri"], "service": "Azure Blob Storage" },
+    { "type": "Azure.Storage.Blobs.BlobContainerClient", "member": ".ctor", "parameters": ["connectionString", "blobContainerUri"], "service": "Azure Blob Storage" },
+    { "type": "Azure.Storage.Queues.QueueClient", "member": ".ctor", "parameters": ["connectionString", "queueUri"], "service": "Azure Queue Storage" },
+    { "type": "Azure.Security.KeyVault.Secrets.SecretClient", "member": ".ctor", "parameters": ["vaultUri"], "service": "Azure Key Vault" },
+
+    { "type": "System.Net.Mail.SmtpClient", "member": ".ctor", "parameters": ["host"], "service": "SMTP" },
+    { "type": "System.Net.Mail.SmtpClient", "member": "Host", "service": "SMTP" },
+    { "type": "MailKit.MailService", "member": "Connect", "parameters": ["host", "uri"], "service": "SMTP" },
+    { "type": "MailKit.MailService", "member": "ConnectAsync", "parameters": ["host", "uri"], "service": "SMTP" },
+
+    { "type": "System.Net.Http.HttpClient", "member": "BaseAddress", "service": "HTTP API" },
+    { "type": "Grpc.Net.Client.GrpcChannel", "member": "ForAddress", "parameters": ["address"], "service": "gRPC" }
+  ]
+}

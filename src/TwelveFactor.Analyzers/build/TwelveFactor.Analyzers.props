@@ -1,0 +1,12 @@
+<Project>
+  <!--
+    Makes project-level settings visible to the analyzers as build_property.* values.
+    Set TwelveFactorRole in a project to give every file in it a role (core, adapter, host, admin, test, ignore)
+    without a twelvefactor.json glob. IsTestProject is set by Microsoft.NET.Test.Sdk.
+  -->
+  <ItemGroup>
+    <CompilerVisibleProperty Include="TwelveFactorRole" />
+    <CompilerVisibleProperty Include="TwelveFactorConfigFile" />
+    <CompilerVisibleProperty Include="IsTestProject" />
+  </ItemGroup>
+</Project>
