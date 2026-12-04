@@ -64,28 +64,24 @@ public sealed class PidFileAnalyzer : DiagnosticAnalyzer
             var fileName = invocation.GetArgument("fileName");
             if (fileName != null && DescribeLaunch(fileName.Value) is { } launch)
             {
-                Report(context, tf, invocation.Syntax, launch);
+                Report(context, tf, invocation, launch);
             }
 
             return;
         }
 
-        if (!type.IsInNamespace("System.IO"))
-        {
-            return;
-        }
-
-        bool writesFile = (type.Name == "File" && FileWriteMethods.Contains(method.Name))
+        bool isFileClass = type.IsType("System.IO", "File");
+        bool writesFile = (isFileClass && FileWriteMethods.Contains(method.Name))
             || (WriterMethods.Contains(method.Name) && invocation.Instance?.Type.InheritsFromOrIs("System.IO", "StreamWriter") == true);
         if (writesFile && invocation.Arguments.Any(a => a.Value.Contains(IsProcessId)))
         {
-            Report(context, tf, invocation.Syntax, "Writing the process ID to a file creates a PID file");
+            Report(context, tf, invocation, "Writing the process ID to a file creates a PID file");
             return;
         }
 
-        if (invocation.Arguments.Any(a => IsPidPath(a.Value)))
+        if (isFileClass && invocation.Arguments.Any(a => HasPidPath(a.Value)))
         {
-            Report(context, tf, invocation.Syntax, "A *.pid path is a PID file");
+            Report(context, tf, invocation, "A *.pid path is a PID file");
         }
     }
 
@@ -93,9 +89,10 @@ public sealed class PidFileAnalyzer : DiagnosticAnalyzer
     {
         var creation = (IObjectCreationOperation)context.Operation;
         var type = creation.Type;
-        if (type.IsInNamespace("System.IO") && creation.Arguments.Any(a => IsPidPath(a.Value)))
+        bool opensFile = type.IsType("System.IO", "FileStream") || type.IsType("System.IO", "StreamWriter") || type.IsType("System.IO", "FileInfo");
+        if (opensFile && creation.Arguments.Any(a => HasPidPath(a.Value)))
         {
-            Report(context, tf, creation.Syntax, "A *.pid path is a PID file");
+            Report(context, tf, creation, "A *.pid path is a PID file");
             return;
         }
 
@@ -103,7 +100,7 @@ public sealed class PidFileAnalyzer : DiagnosticAnalyzer
             && creation.GetArgument("fileName") is { } fileName
             && DescribeLaunch(fileName.Value) is { } launch)
         {
-            Report(context, tf, creation.Syntax, launch);
+            Report(context, tf, creation, launch);
         }
     }
 
@@ -114,7 +111,7 @@ public sealed class PidFileAnalyzer : DiagnosticAnalyzer
             && property.Property.ContainingType.IsType("System.Diagnostics", "ProcessStartInfo")
             && DescribeLaunch(assignment.Value) is { } launch)
         {
-            Report(context, tf, assignment.Syntax, launch);
+            Report(context, tf, assignment, launch);
         }
     }
 
@@ -182,17 +179,31 @@ public sealed class PidFileAnalyzer : DiagnosticAnalyzer
         _ => false,
     };
 
-    private static bool IsPidPath(IOperation value) =>
-        value.TryGetConstantString(out string path) && path.Trim().EndsWith(".pid", StringComparison.OrdinalIgnoreCase);
+    /// <summary>
+    /// True when an argument is or contains a *.pid path, for example inside Path.Combine. Follows a
+    /// string local back to its initializer, but not other locals, so <c>new StreamWriter(stream)</c>
+    /// is not blamed for the FileStream that was already reported.
+    /// </summary>
+    private static bool HasPidPath(IOperation argument) =>
+        argument.Contains(IsPidPath, localDepth: 0)
+        || (argument.WalkDownConversions() is ILocalReferenceOperation { Local.Type.SpecialType: SpecialType.System_String }
+            && argument.Contains(IsPidPath, localDepth: 1));
 
-    private static void Report(OperationAnalysisContext context, TwelveFactorContext tf, SyntaxNode node, string what)
+    /// <summary>A constant string naming a *.pid file.</summary>
+    private static bool IsPidPath(IOperation value) =>
+        value is ILiteralOperation or IFieldReferenceOperation or ILocalReferenceOperation
+        && value.ConstantValue.HasValue
+        && value.ConstantValue.Value is string path
+        && path.Trim().EndsWith(".pid", StringComparison.OrdinalIgnoreCase);
+
+    private static void Report(OperationAnalysisContext context, TwelveFactorContext tf, IOperation operation, string what)
     {
-        var role = tf.GetRole(node.SyntaxTree, context.CancellationToken);
+        var role = tf.GetRole(operation.Syntax.SyntaxTree, context.CancellationToken);
         if (role.Role is Role.Ignore or Role.Test)
         {
             return;
         }
 
-        tf.Report(context.ReportDiagnostic, Descriptors.PidFiles, node.GetLocation(), role, RuleLevel.Violation, what);
+        tf.Report(context.ReportDiagnostic, Descriptors.PidFiles, operation.GetReportLocation(), role, RuleLevel.Violation, what);
     }
 }

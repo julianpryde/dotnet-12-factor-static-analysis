@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schema/twelvefactor.schema.json",
+  "profile": "pragmatic",
+  "apps": [
+    {
+      "name": "seeded",
+      "project": "src/Seeded.Web/Seeded.Web.csproj",
+      "processTypes": { "web": "src/Seeded.Web/Seeded.Web.csproj" }
+    }
+  ],
+  "roles": {
+    "core": ["src/Seeded.Core/**"],
+    "adapter": ["src/Seeded.Infrastructure/**"],
+    "host": ["src/Seeded.Web/**"]
+  },
+  "environmentChecks": {
+    "allowedIn": ["host"],
+    "reason": "Developer exception page only"
+  },
+  "logging": { "allowStderr": true, "allowedExporters": [] },
+  "suppressions": [
+    {
+      "rule": "TF0304",
+      "path": "src/Seeded.Core/Diagnostics/**",
+      "reason": "Demonstrates a reviewed exception: the banner moves to the host next sprint",
+      "expires": "2030-12-31"
+    }
+  ]
+}

@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/TwelveFactor.Analyzers/TwelveFactor.Analyzers.csproj" />
+    <Project Path="src/TwelveFactor.Cli/TwelveFactor.Cli.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/TwelveFactor.Analyzers.Tests/TwelveFactor.Analyzers.Tests.csproj" />
+    <Project Path="tests/TwelveFactor.Cli.Tests/TwelveFactor.Cli.Tests.csproj" />
   </Folder>
 </Solution>

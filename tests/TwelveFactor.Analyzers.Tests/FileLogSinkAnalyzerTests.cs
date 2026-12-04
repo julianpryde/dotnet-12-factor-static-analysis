@@ -20,14 +20,17 @@ public class FileLogSinkAnalyzerTests
                 {
                     var config = new LoggerConfiguration();
                     config.WriteTo.Console();
-                    {|TF1101:config.WriteTo.File("logs/app.log")|};
-                    {|TF1101:config.AuditTo.File("logs/audit.log")|};
+                    config.WriteTo.{|TF1101:File("logs/app.log")|};
+                    new LoggerConfiguration()
+                        .WriteTo.Console()
+                        .WriteTo.{|TF1101:File("logs/chained.log")|};
+                    config.AuditTo.{|TF1101:File("logs/audit.log")|};
 
                     var nlog = {|TF1101:new NLog.Targets.FileTarget("file")|};
                     var log4 = {|TF1101:new log4net.Appender.RollingFileAppender()|};
 
-                    {|TF1101:logging.AddEventLog()|};
-                    {|TF1101:EventLog.WriteEntry("app", "started")|};
+                    logging.{|TF1101:AddEventLog()|};
+                    EventLog.{|TF1101:WriteEntry("app", "started")|};
                     Trace.Listeners.Add({|TF1101:new TextWriterTraceListener("trace.log")|});
                 }
             }

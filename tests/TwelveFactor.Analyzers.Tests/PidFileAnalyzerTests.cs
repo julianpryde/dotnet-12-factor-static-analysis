@@ -14,15 +14,18 @@ public class PidFileAnalyzerTests
         {
             void WritePid(string path)
             {
-                {|TF0801:File.WriteAllText("/var/run/app.pid", Environment.ProcessId.ToString())|};
+                File.{|TF0801:WriteAllText("/var/run/app.pid", Environment.ProcessId.ToString())|};
 
                 var pid = Process.GetCurrentProcess().Id;
                 var text = pid.ToString();
-                {|TF0801:File.WriteAllText(path, text)|};
+                File.{|TF0801:WriteAllText(path, text)|};
 
                 using var stream = {|TF0801:new FileStream("app.pid", FileMode.Create)|};
+                File.{|TF0801:Delete(Path.Combine("/var/run", "app.pid"))|};
+                var pidPath = "/tmp/app.pid";
+                File.{|TF0801:Create(pidPath)|}.Dispose();
                 using var writer = new StreamWriter(stream);
-                {|TF0801:writer.WriteLine(Environment.ProcessId)|};
+                writer.{|TF0801:WriteLine(Environment.ProcessId)|};
             }
         }
         """);
@@ -43,7 +46,7 @@ public class PidFileAnalyzerTests
 
             void Detach()
             {
-                {|TF0801:Process.Start(Environment.ProcessPath!, "--background")|};
+                Process.{|TF0801:Start(Environment.ProcessPath!, "--background")|};
                 var info = new ProcessStartInfo { {|TF0801:FileName = "nohup"|}, Arguments = "dotnet app.dll" };
             }
         }

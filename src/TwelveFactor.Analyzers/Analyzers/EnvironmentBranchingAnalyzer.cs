@@ -122,7 +122,7 @@ public sealed class EnvironmentBranchingAnalyzer : DiagnosticAnalyzer
         }
 
         var level = tf.RoleDependentLevel(RuleLevel.Violation, role);
-        tf.Report(context.ReportDiagnostic, Descriptors.EnvironmentBranching, context.Operation.Syntax.GetLocation(), role, level, what, FileRole.Describe(role.Role));
+        tf.Report(context.ReportDiagnostic, Descriptors.EnvironmentBranching, context.Operation.GetReportLocation(), role, level, what, FileRole.Describe(role.Role));
     }
 
     private static bool IsHostingType(INamedTypeSymbol? type)

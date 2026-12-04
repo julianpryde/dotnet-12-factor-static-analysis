@@ -1,10 +1,38 @@
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Operations;
+using Microsoft.CodeAnalysis.Text;
 
 namespace TwelveFactor.Analyzers.Analyzers;
 
 internal static class OperationHelpers
 {
+    /// <summary>
+    /// Where to report a call: from the method name to the closing parenthesis, so a finding in a
+    /// fluent chain such as <c>new LoggerConfiguration().WriteTo.Console().WriteTo.File(...)</c>
+    /// underlines <c>File(...)</c> rather than the whole chain.
+    /// </summary>
+    public static Location GetReportLocation(this IOperation operation)
+    {
+        var syntax = operation.Syntax;
+        if (syntax is InvocationExpressionSyntax invocation)
+        {
+            SimpleNameSyntax? name = invocation.Expression switch
+            {
+                MemberAccessExpressionSyntax member => member.Name,
+                MemberBindingExpressionSyntax binding => binding.Name,
+                _ => null,
+            };
+
+            if (name != null)
+            {
+                return Location.Create(syntax.SyntaxTree, TextSpan.FromBounds(name.SpanStart, invocation.Span.End));
+            }
+        }
+
+        return syntax.GetLocation();
+    }
+
     public static IOperation WalkDownConversions(this IOperation operation)
     {
         while (operation is IConversionOperation conversion)

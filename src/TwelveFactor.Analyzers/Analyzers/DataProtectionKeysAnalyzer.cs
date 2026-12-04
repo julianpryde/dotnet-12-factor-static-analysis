@@ -61,7 +61,7 @@ public sealed class DataProtectionKeysAnalyzer : DiagnosticAnalyzer
 
         if (method.Name == "AddDataProtection" && method.ContainingType.IsInNamespace(DependencyInjectionNamespace))
         {
-            state.Calls.Add(new Call(invocation.Syntax.GetLocation(), role, "AddDataProtection() is called", explicitCall: true));
+            state.Calls.Add(new Call(invocation.GetReportLocation(), role, "AddDataProtection() is called", explicitCall: true));
         }
         else if (method.Name.StartsWith("PersistKeysTo", StringComparison.Ordinal)
             && method.Parameters.Length > 0
@@ -72,7 +72,7 @@ public sealed class DataProtectionKeysAnalyzer : DiagnosticAnalyzer
         }
         else if (ImplicitConsumers.Contains(method.Name) && method.ContainingType.IsInNamespace(DependencyInjectionNamespace))
         {
-            state.Calls.Add(new Call(invocation.Syntax.GetLocation(), role, $"{method.Name}() relies on ASP.NET Core Data Protection", explicitCall: false));
+            state.Calls.Add(new Call(invocation.GetReportLocation(), role, $"{method.Name}() relies on ASP.NET Core Data Protection", explicitCall: false));
         }
     }
 

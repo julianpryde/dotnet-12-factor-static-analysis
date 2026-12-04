@@ -22,7 +22,7 @@ public class EnvironmentBranchingAnalyzerTests
         {
             private readonly IHostEnvironment _env;
             public PricingService(IHostEnvironment env) => _env = env;
-            public decimal Discount() => {|#0:_env.IsProduction()|} ? 0m : 0.5m;
+            public decimal Discount() => _env.{|#0:IsProduction()|} ? 0m : 0.5m;
         }
         """;
 
@@ -141,7 +141,7 @@ public class EnvironmentBranchingAnalyzerTests
 
             public class Flags
             {
-                public bool Verbose() => {|TF0304:Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")|} == "Development";
+                public bool Verbose() => Environment.{|TF0304:GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")|} == "Development";
                 public string Env(IConfiguration config) => {|TF0304:config["DOTNET_ENVIRONMENT"]|};
                 public string Other() => Environment.GetEnvironmentVariable("PAYMENTS_URL");
             }

@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Seeded.Core/Seeded.Core.csproj" />
+    <Project Path="src/Seeded.Infrastructure/Seeded.Infrastructure.csproj" />
+    <Project Path="src/Seeded.Web/Seeded.Web.csproj" />
+  </Folder>
+</Solution>

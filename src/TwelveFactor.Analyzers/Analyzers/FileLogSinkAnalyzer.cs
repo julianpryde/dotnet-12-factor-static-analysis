@@ -127,6 +127,6 @@ public sealed class FileLogSinkAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        tf.Report(context.ReportDiagnostic, Descriptors.FileLogSinks, context.Operation.Syntax.GetLocation(), role, RuleLevel.Violation, what);
+        tf.Report(context.ReportDiagnostic, Descriptors.FileLogSinks, context.Operation.GetReportLocation(), role, RuleLevel.Violation, what);
     }
 }

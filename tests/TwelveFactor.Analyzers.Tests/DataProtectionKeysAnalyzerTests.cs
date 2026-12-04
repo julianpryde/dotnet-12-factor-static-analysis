@@ -14,7 +14,7 @@ public class DataProtectionKeysAnalyzerTests
         {
             void Configure(IServiceCollection services)
             {
-                {|TF0605:services.AddDataProtection()|}.SetApplicationName("shop");
+                services.{|TF0605:AddDataProtection()|}.SetApplicationName("shop");
             }
         }
         """);
@@ -61,7 +61,7 @@ public class DataProtectionKeysAnalyzerTests
         {
             void Configure(IServiceCollection services, RegistryKey key)
             {
-                {|TF0605:services.AddDataProtection()|}.PersistKeysToRegistry(key);
+                services.{|TF0605:AddDataProtection()|}.PersistKeysToRegistry(key);
             }
         }
         """);
@@ -75,7 +75,7 @@ public class DataProtectionKeysAnalyzerTests
         {
             void Configure(IServiceCollection services)
             {
-                {|#0:services.AddAntiforgery()|};
+                services.{|#0:AddAntiforgery()|};
                 services.AddSession();
             }
         }

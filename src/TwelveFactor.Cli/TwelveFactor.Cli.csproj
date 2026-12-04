@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>TwelveFactor.Cli</RootNamespace>
+    <AssemblyName>twelvefactor</AssemblyName>
+
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>twelvefactor</ToolCommandName>
+    <PackageId>TwelveFactor.Cli</PackageId>
+    <Description>Command-line twelve-factor checker for .NET solutions: runs the TwelveFactor analyzers over every project, scans settings and logging config files, and writes a per-factor summary, JSON or SARIF for GitHub code scanning.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../TwelveFactor.Analyzers/TwelveFactor.Analyzers.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="TwelveFactor.Cli.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
+
+</Project>
